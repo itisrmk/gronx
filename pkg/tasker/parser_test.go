@@ -82,3 +82,29 @@ func TestLinesToTasksOutOfBoundsYear(t *testing.T) {
 		t.Errorf("expected an out-of-bounds year to be rejected, got %v", tasks)
 	}
 }
+
+func TestLinesToTasksAliases(t *testing.T) {
+	for _, test := range []struct {
+		line string
+		want []Task
+	}{
+		{"@daily  echo daily", []Task{{"@daily", "echo daily"}}},
+		{"@everyotherminute\techo alternate", []Task{{"@everyotherminute", "echo alternate"}}},
+		{"@EVERYOTHERDAY echo alternate", []Task{{"@EVERYOTHERDAY", "echo alternate"}}},
+		{"@dailybackup echo unknown", nil},
+		{"@daily", nil},
+		{"@daily \t", nil},
+	} {
+		t.Run(test.line, func(t *testing.T) {
+			got := linesToTasks([]string{test.line})
+			if len(got) != len(test.want) {
+				t.Fatalf("got %v, want %v", got, test.want)
+			}
+			for i, want := range test.want {
+				if got[i] != want {
+					t.Errorf("got %v, want %v", got[i], want)
+				}
+			}
+		})
+	}
+}
